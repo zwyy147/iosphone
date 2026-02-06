@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iOS Style Framework</title>
+    <style>
+        :root {
+            --ios-bg: #000;
+            --ios-glass: rgba(255, 255, 255, 0.4); 
+            --text-color: #000;
+            --wechat-green: #07C160;
+            --wechat-bg: #F5F5F5;
+            --wechat-msg-bg: #FFFFFF;
+            --wechat-friend-msg-bg: #9EEA6A;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #e0e0e5;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* 手机外壳 */
+        .iphone-frame {
+            position: relative;
+            width: 375px;
+            height: 800px;
+            background-image: url('https://i.postimg.cc/ZY2JcwPt/Image-129607428208058.jpg');
+            background-size: cover;
+            background-position: center;
+            border: 12px solid #222;
+            border-radius: 50px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 顶部刘海 */
+        .notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 30px;
+            background: #222;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            z-index: 100;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            height: 44px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+            color: var(--text-color);
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 10;
+            margin-top: 5px;
+        }
+
+        .user-section {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .avatar-wrapper {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid rgba(0,0,0,0.1);
+            overflow: hidden;
+            cursor: pointer;
+            background: var(--ios-glass);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #avatar-img { width: 100%; height: 100%; object-fit: cover; }
+
+        .tags-container {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .pill-tag {
+            background: var(--ios-glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 6px 15px;
+            border-radius: 20px;
+            color: var(--text-color);
+            font-size: 12px;
+            border: 1px solid rgba(0,0,0,0.1);
+            cursor: pointer;
+            max-width: 80px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* --- 拍立得照片墙 --- */
+        .polaroid-section {
+            margin-top: 20px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 160px;
+            position: relative;
+        }
+        .polaroid-card {
+            position: absolute;
+            width: 90px;
+            background: #fff;
+            padding: 6px 6px 18px 6px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .polaroid-card:nth-child(1) { transform: translateX(-80px) rotate(-10deg); z-index: 1; }
+        .polaroid-card:nth-child(2) { transform: translateY(-5px) rotate(2deg); z-index: 3; }
+        .polaroid-card:nth-child(3) { transform: translateX(80px) rotate(8deg); z-index: 2; }
+        .polaroid-card:hover { transform: scale(1.1) translateY(-10px) rotate(0deg) !important; z-index: 10 !important; }
+        .photo-slot { width: 100%; aspect-ratio: 1/1; background: #f5f5f5; overflow: hidden; }
+        .photo-slot img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* --- APP网格布局 --- */
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 20px;
+            padding: 30px 40px;
+            margin-top: 15px;
+        }
+        .grid-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .grid-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            background: var(--ios-glass);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .grid-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .app-name {
+            font-size: 11px;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        /* 设置页面样式 */
+        .settings-page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 50px;
+        }
+        
+        .settings-header {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        /* Instagram风格返回按钮 */
+        .insta-back-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .insta-back-btn::after {
+            content: "←";
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .settings-title {
+            margin-left: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .settings-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .settings-section {
+            margin-bottom: 30px;
+        }
+        
+        .settings-section-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .settings-item {
+            background: rgba(255,255,255,0.7);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .settings-item-label {
+            font-size: 16px;
+            color: var(--text-color);
+        }
+        
+        .settings-item-value {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        /* API设置页面样式 */
+        .api-settings-page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 1100;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 50px;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(0,0,0,0.1);
+            background: rgba(255,255,255,0.8);
+            font-size: 14px;
+            color: var(--text-color);
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #007AFF;
+        }
+        
+        .slider-container {
+            padding: 15px 0;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 5px;
+            border-radius: 5px;
+            background: rgba(0,0,0,0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #007AFF;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .slider-value {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: none;
+            background: #007AFF;
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        .btn:active {
+            background: #0056CC;
+        }
+        
+        /* 模型选择弹窗 */
+        .model-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(10px);
+            z-index: 1200;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50px;
+        }
+        
+        .model-modal-content {
+            background: white;
+            width: 80%;
+            max-height: 70%;
+            border-radius: 20px;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .model-modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .model-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .model-item {
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.05);
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .model-item:hover {
+            background: rgba(0,122,255,0.1);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .error {
+            color: #FF3B30;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* 底部 Dock */
+        .content { flex: 1; }
+        .dock {
+            height: 90px;
+            margin: 15px;
+            background: var(--ios-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 30px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 10px;
+            margin-bottom: 10px;
+        }
+        .app-icon { width: 50px; height: 50px; border-radius: 12px; }
+        .home-indicator {
+            width: 134px;
+            height: 5px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            margin: 8px auto;
+        }
+        #file-input, .hidden-input { display: none; }
+        
+        /* ================== 微信页面样式 ================== */
+        .wechat-page, .add-friend-page, .chat-page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--wechat-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 50px;
+        }
+        
+        .wechat-header {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            background: white;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .wechat-back-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .wechat-back-btn::after {
+            content: "←";
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .wechat-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .add-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--wechat-green);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+            background: white;
+        }
+        
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+        
+        .chat-item:hover {
+            background: rgba(0,0,0,0.02);
+        }
+        
+        .chat-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-right: 12px;
+        }
+        
+        .chat-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .chat-info {
+            flex: 1;
+        }
+        
+        .chat-name {
+            font-weight: 500;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        
+        .chat-last-msg {
+            font-size: 14px;
+            color: #888;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* 添加好友页面 */
+        .add-friend-form {
+            padding: 20px;
+            background: white;
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .form-section {
+            margin-bottom: 25px;
+        }
+        
+        .form-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .avatar-upload {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .avatar-preview {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid rgba(0,0,0,0.1);
+        }
+        
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .upload-btn {
+            padding: 8px 15px;
+            background: var(--wechat-green);
+            color: white;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .textarea-field {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(0,0,0,0.1);
+            background: rgba(255,255,255,0.8);
+            font-size: 14px;
+            color: var(--text-color);
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .ok-btn {
+            padding: 14px;
+            background: var(--wechat-green);
+            color: white;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            margin-top: 20px;
+            width: 100%;
+            border: none;
+        }
+        
+        /* 聊天页面 */
+        .chat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+            height: 60px;
+            background: white;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .chat-header-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .chat-header-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .chat-header-name {
+            font-weight: 500;
+            font-size: 16px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: var(--wechat-bg);
+        }
+        
+        .message {
+            display: flex;
+            margin-bottom: 15px;
+        }
+        
+        .message.received {
+            justify-content: flex-start;
+        }
+        
+        .message.sent {
+            justify-content: flex-end;
+        }
+        
+        .message-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-right: 8px;
+            align-self: flex-end;
+        }
+        
+        .message-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .message-content {
+            max-width: 70%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.4;
+            position: relative;
+        }
+        
+        .message.received .message-content {
+            background: white;
+            border-top-left-radius: 4px;
+        }
+        
+        .message.sent .message-content {
+            background: var(--wechat-friend-msg-bg);
+            border-top-right-radius: 4px;
+        }
+        
+        .message-time {
+            font-size: 11px;
+            color: #888;
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        .message-image {
+            max-width: 200px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .message-image img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+        
+        .chat-input-area {
+            padding: 12px 15px;
+            background: white;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(0,0,0,0.1);
+            background: rgba(0,0,0,0.03);
+            font-size: 15px;
+            outline: none;
+        }
+        
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--wechat-green);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        .image-upload-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #007AFF;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        .system-message {
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="iphone-frame">
+        <div class="notch"></div>                        
+        <div class="status-bar">
+            <div id="currentTime">00:00</div>
+            <div class="status-right" id="userSentence" contenteditable="true">My iPhone</div>
+        </div>
+
+        <div class="user-section">
+            <input type="file" id="file-input" accept="image/*">
+            <div class="avatar-wrapper" onclick="document.getElementById('file-input').click()">
+                <img id="avatar-img" src="https://via.placeholder.com/80?text=User" alt="Avatar">
+            </div>                                    
+            
+            <div class="tags-container">
+                <div class="pill-tag" contenteditable="true" id="tag-1">生活</div>
+                <div class="pill-tag" contenteditable="true" id="tag-2">学习</div>
+                <div class="pill-tag" contenteditable="true" id="tag-3">工作</div>
+            </div>
+
+            <div class="polaroid-section">
+                <div class="polaroid-card" onclick="triggerPhotoUpload(1)">
+                    <div class="photo-slot"><img id="photo-1" src="https://via.placeholder.com/150?text=Pick"></div>
+                </div>
+                <div class="polaroid-card" onclick="triggerPhotoUpload(2)">
+                    <div class="photo-slot"><img id="photo-2" src="https://via.placeholder.com/150?text=Pick"></div>
+                </div>
+                <div class="polaroid-card" onclick="triggerPhotoUpload(3)">
+                    <div class="photo-slot"><img id="photo-3" src="https://via.placeholder.com/150?text=Pick"></div>
+                </div>
+                <input type="file" class="hidden-input" id="polaroid-input" accept="image/*">
+            </div>
+        </div>
+
+        <div class="app-grid">
+            <div class="grid-item" onclick="openSettings()">
+                <div class="grid-icon">
+                    <img src="https://i.postimg.cc/K4QKWVhW/mmexport1770031665993.jpg" alt="设置">
+                </div>
+                <div class="app-name">设置</div>
+            </div>
+            <div class="grid-item" onclick="openWechat()">
+                <div class="grid-icon">
+                    <img src="https://i.postimg.cc/ThTLCxFs/Screenshot-2026-0127-085755.png" alt="微信">
+                </div>
+                <div class="app-name">微信</div>
+            </div>
+            <div class="grid-item">
+                <div class="grid-icon" style="background: rgba(255,255,255,0.2); border: 1px dashed #666;"></div>
+                <div class="app-name">App 3</div>
+            </div>
+            <div class="grid-item">
+                <div class="grid-icon" style="background: rgba(255,255,255,0.2); border: 1px dashed #666;"></div>
+                <div class="app-name">App 4</div>
+            </div>
+            <div class="grid-item">
+                <div class="grid-icon" style="background: rgba(255,255,255,0.2); border: 1px dashed #666;"></div>
+                <div class="app-name">App 5</div>
+            </div>
+            <div class="grid-item">
+                <div class="grid-icon" style="background: rgba(255,255,255,0.2); border: 1px dashed #666;"></div>
+                <div class="app-name">App 6</div>
+            </div>
+        </div>
+
+        <div class="content"></div>
+
+        <!-- 设置页面 -->
+        <div class="settings-page" id="settingsPage">
+            <div class="settings-header">
+                <div class="insta-back-btn" onclick="closeSettings()"></div>
+                <div class="settings-title">设置</div>
+            </div>
+            <div class="settings-content">
+                <div class="settings-section">
+                    <div class="settings-section-title">通用设置</div>
+                    <div class="settings-item" onclick="openAppearanceSettings()">
+                        <div class="settings-item-label">外观设置</div>
+                        <div class="settings-item-value">></div>
+                    </div>
+                    <div class="settings-item" onclick="openBackupSettings()">
+                        <div class="settings-item-label">备份管理</div>
+                        <div class="settings-item-value">></div>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <div class="settings-section-title">API配置</div>
+                    <div class="settings-item" onclick="openApiSettings()">
+                        <div class="settings-item-label">API设置</div>
+                        <div class="settings-item-value">></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 外观设置页面（占位） -->
+        <div class="settings-page" id="appearancePage">
+            <div class="settings-header">
+                <div class="insta-back-btn" onclick="closeAppearanceSettings()"></div>
+                <div class="settings-title">外观设置</div>
+            </div>
+            <div class="settings-content">
+                <div class="settings-section">
+                    <div class="settings-section-title">主题</div>
+                    <div class="settings-item">
+                        <div class="settings-item-label">浅色模式</div>
+                        <div class="settings-item-value">></div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-item-label">深色模式</div>
+                        <div class="settings-item-value">></div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-item-label">自动</div>
+                        <div class="settings-item-value">></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 备份管理页面（占位） -->
+        <div class="settings-page" id="backupPage">
+            <div class="settings-header">
+                <div class="insta-back-btn" onclick="closeBackupSettings()"></div>
+                <div class="settings-title">备份管理</div>
+            </div>
+            <div class="settings-content">
+                <div class="settings-section">
+                    <div class="settings-section-title">备份选项</div>
+                    <div class="settings-item">
+                        <div class="settings-item-label">自动备份</div>
+                        <div class="settings-item-value">></div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-item-label">立即备份</div>
+                        <div class="settings-item-value">></div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-item-label">恢复备份</div>
+                        <div class="settings-item-value">></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- API设置页面 -->
+        <div class="api-settings-page" id="apiSettingsPage">
+            <div class="settings-header">
+                <div class="insta-back-btn" onclick="closeApiSettings()"></div>
+                <div class="settings-title">API设置</div>
+            </div>
+            <div class="settings-content">
+                <div class="settings-section">
+                    <div class="settings-section-title">OpenAI兼容API配置</div>
+                    
+                    <div class="input-field" id="apiUrl" contenteditable="true">https://fanzisima.xyz/v1</div>
+                    <div class="error" id="apiUrlError">请输入有效的API地址</div>
+                    
+                    <div class="input-field" id="apiKey" contenteditable="true">sk-xxxxx</div>
+                    <div class="error" id="apiKeyError">请输入有效的API密钥</div>
+                    
+                    <button class="btn" onclick="fetchModels()">拉取模型</button>
+                    <div class="error" id="fetchError">无法获取模型列表</div>
+                    
+                    <div class="input-field" id="selectedModel" contenteditable="false">未选择模型</div>
+                    
+                    <div class="settings-section-title">温度设置: <span id="tempValue">0.7</span></div>
+                    <div class="slider-container">
+                        <input type="range" min="0.7" max="2" step="0.1" value="0.7" class="slider" id="tempSlider" oninput="updateTempValue()">
+                    </div>
+                    
+                    <button class="btn" onclick="saveApiSettings()">保存设置</button>
+                    <div class="success-message" id="saveSuccess" style="color: #34C759; text-align: center; margin-top: 10px; display: none;">设置已保存</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 模型选择弹窗 -->
+        <div class="model-modal" id="modelModal">
+            <div class="model-modal-content">
+                <div class="model-modal-title">选择模型</div>
+                <div class="model-list" id="modelList">
+                    <!-- 模型列表将在这里动态生成 -->
+                </div>
+                <div class="loading" id="modelLoading" style="display: none;">正在加载模型...</div>
+            </div>
+        </div>
+
+        <!-- ================== 微信页面 ================== -->
+        <div class="wechat-page" id="wechatPage">
+            <div class="wechat-header">
+                <div class="wechat-back-btn" onclick="closeWechat()"></div>
+                <div class="wechat-title">微信</div>
+                <div class="add-btn" onclick="openAddFriend()">+</div>
+            </div>
+            <div class="chat-list" id="chatList">
+                <!-- 聊天列表将在这里动态生成 -->
+                <div class="system-message">暂无聊天记录，点击右上角 + 添加好友</div>
+            </div>
+        </div>
+        
+        <!-- 添加好友页面 -->
+        <div class="add-friend-page" id="addFriendPage">
+            <div class="wechat-header">
+                <div class="wechat-back-btn" onclick="closeAddFriend()"></div>
+                <div class="wechat-title">添加好友</div>
+            </div>
+            <div class="add-friend-form">
+                <div class="form-section">
+                    <div class="form-label">角色圆角头像 (可以上传本地图片)</div>
+                    <div class="avatar-upload">
+                        <div class="avatar-preview">
+                            <img id="friendAvatarPreview" src="https://via.placeholder.com/60?text=AI" alt="角色头像">
+                        </div>
+                        <input type="file" id="friendAvatarInput" accept="image/*" style="display: none;">
+                        <div class="upload-btn" onclick="document.getElementById('friendAvatarInput').click()">选择图片</div>
+                    </div>
+                    
+                    <div class="form-label">角色人设 (必填，不限制字数)</div>
+                    <textarea class="textarea-field" id="friendPersona" placeholder="请输入角色的人设描述，例如：你是一个热情开朗的大学生，喜欢音乐和旅行，总是充满正能量...">你是一个热情开朗的大学生，喜欢音乐和旅行，总是充满正能量，乐于助人，喜欢分享生活中的趣事。</textarea>
+                    
+                    <div class="form-label">用户圆角头像 (可以上传本地图片)</div>
+                    <div class="avatar-upload">
+                        <div class="avatar-preview">
+                            <img id="userAvatarPreview" src="https://via.placeholder.com/60?text=You" alt="用户头像">
+                        </div>
+                        <input type="file" id="userAvatarInput" accept="image/*" style="display: none;">
+                        <div class="upload-btn" onclick="document.getElementById('userAvatarInput').click()">选择图片</div>
+                    </div>
+                    
+                    <div class="form-label">用户人设 (必填，不限制字数)</div>
+                    <textarea class="textarea-field" id="userPersona" placeholder="请输入用户的人设描述，例如：我是一个程序员，喜欢技术，性格内向但善于思考...">我是一个程序员，喜欢技术，性格内向但善于思考，平时喜欢看电影和打篮球。</textarea>
+                    
+                    <div class="form-label">好友名称</div>
+                    <input type="text" class="textarea-field" id="friendName" placeholder="请输入好友的名称" value="AI助手">
+                    
+                    <button class="ok-btn" onclick="addFriend()">添加好友</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 聊天页面 -->
+        <div class="chat-page" id="chatPage">
+            <div class="chat-header">
+                <div class="wechat-back-btn" onclick="closeChat()"></div>
+                <div class="chat-header-info">
+                    <div class="chat-header-avatar">
+                        <img id="chatFriendAvatar" src="" alt="好友头像">
+                    </div>
+                    <div class="chat-header-name" id="chatFriendName">好友名称</div>
+                </div>
+                <div></div>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <!-- 聊天消息将在这里动态生成 -->
+            </div>
+            
+            <div class="chat-input-area">
+                <input type="file" id="chatImageInput" accept="image/*" style="display: none;">
+                <div class="image-upload-btn" onclick="document.getElementById('chatImageInput').click()">📷</div>
+                <input type="text" class="chat-input" id="chatInput" placeholder="输入消息..." onkeypress="handleChatInputKey(event)">
+                <div class="send-btn" onclick="sendMessage()">↑</div>
+            </div>
+        </div>
+
+        <div class="dock">
+            <div class="app-icon" style="background: linear-gradient(#5cf, #38f);"></div>
+            <div class="app-icon" style="background: linear-gradient(#5f7, #2c5);"></div>
+            <div class="app-icon" style="background: linear-gradient(#fa5, #f72);"></div>
+            <div class="app-icon" style="background: linear-gradient(#f7a, #e48);"></div>
+        </div>
+        <div class="home-indicator"></div>
+    </div>
+
+    <script>
+        // ============== 全局变量 ==============
+        let currentChatFriend = null;
+        let friends = [];
+        let chatHistories = {};
+        
+        // ============== 时间更新 ==============
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = 
+                `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // ============== 头像上传 ==============
+        const fileInput = document.getElementById('file-input');
+        const avatarImg = document.getElementById('avatar-img');
+        const savedAvatar = localStorage.getItem('ios-avatar');
+        if (savedAvatar) avatarImg.src = savedAvatar;
+        fileInput.addEventListener('change', function() {
+            handleImageUpload(this.files[0], (dataUrl) => {
+                avatarImg.src = dataUrl;
+                localStorage.setItem('ios-avatar', dataUrl);
+            });
+        });
+
+        // ============== 拍立得照片逻辑 ==============
+        let activePhotoId = null;
+        const polaroidInput = document.getElementById('polaroid-input');
+        function triggerPhotoUpload(id) {
+            activePhotoId = id;
+            polaroidInput.click();
+        }
+        polaroidInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file && activePhotoId) {
+                handleImageUpload(file, (dataUrl) => {
+                    document.getElementById(`photo-${activePhotoId}`).src = dataUrl;
+                    localStorage.setItem(`ios-photo-${activePhotoId}`, dataUrl);
+                });
+            }
+        });
+
+        [1, 2, 3].forEach(id => {
+            const saved = localStorage.getItem(`ios-photo-${id}`);
+            if (saved) document.getElementById(`photo-${id}`).src = saved;
+        });
+
+        function handleImageUpload(file, callback) {
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => callback(e.target.result);
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // ============== 标签保存 ==============
+        ['tag-1', 'tag-2', 'tag-3'].forEach(id => {
+            const el = document.getElementById(id);
+            const saved = localStorage.getItem(`ios-${id}`);
+            if (saved) el.textContent = saved;
+            el.addEventListener('blur', () => localStorage.setItem(`ios-${id}`, el.textContent));
+        });
+
+        const sentenceEl = document.getElementById('userSentence');
+        const savedS = localStorage.getItem('ios-sentence');
+        if (savedS) sentenceEl.textContent = savedS;
+        sentenceEl.addEventListener('blur', () => localStorage.setItem('ios-sentence', sentenceEl.textContent));
+
+        // ============== 设置页面相关函数 ==============
+        function openSettings() {
+            document.getElementById('settingsPage').style.display = 'flex';
+        }
+        
+        function closeSettings() {
+            document.getElementById('settingsPage').style.display = 'none';
+        }
+        
+        function openAppearanceSettings() {
+            document.getElementById('appearancePage').style.display = 'flex';
+        }
+        
+        function closeAppearanceSettings() {
+            document.getElementById('appearancePage').style.display = 'none';
+        }
+        
+        function openBackupSettings() {
+            document.getElementById('backupPage').style.display = 'flex';
+        }
+        
+        function closeBackupSettings() {
+            document.getElementById('backupPage').style.display = 'none';
+        }
+        
+        function openApiSettings() {
+            document.getElementById('apiSettingsPage').style.display = 'flex';
+            loadApiSettings();
+        }
+        
+        function closeApiSettings() {
+            document.getElementById('apiSettingsPage').style.display = 'none';
+        }
+        
+        // ============== 温度滑块更新 ==============
+        function updateTempValue() {
+            const slider = document.getElementById('tempSlider');
+            const valueDisplay = document.getElementById('tempValue');
+            valueDisplay.textContent = slider.value;
+        }
+        
+        // ============== 从本地存储加载API设置 ==============
+        function loadApiSettings() {
+            const savedApiUrl = localStorage.getItem('ios-api-url');
+            const savedApiKey = localStorage.getItem('ios-api-key');
+            const savedModel = localStorage.getItem('ios-api-model');
+            const savedTemp = localStorage.getItem('ios-api-temp');
+            
+            if (savedApiUrl) {
+                document.getElementById('apiUrl').textContent = savedApiUrl;
+            }
+            
+            if (savedApiKey) {
+                document.getElementById('apiKey').textContent = savedApiKey;
+            }
+            
+            if (savedModel) {
+                document.getElementById('selectedModel').textContent = savedModel;
+            }
+            
+            if (savedTemp) {
+                document.getElementById('tempSlider').value = savedTemp;
+                document.getElementById('tempValue').textContent = savedTemp;
+            }
+        }
+        
+        // ============== 保存API设置 ==============
+        function saveApiSettings() {
+            const apiUrl = document.getElementById('apiUrl').textContent.trim();
+            const apiKey = document.getElementById('apiKey').textContent.trim();
+            const selectedModel = document.getElementById('selectedModel').textContent;
+            const tempValue = document.getElementById('tempSlider').value;
+            
+            if (!apiUrl || !apiUrl.startsWith('http')) {
+                showError('apiUrlError', '请输入有效的API地址');
+                return;
+            } else {
+                hideError('apiUrlError');
+            }
+            
+            if (!apiKey || apiKey === 'sk-xxxxx') {
+                showError('apiKeyError', '请输入有效的API密钥');
+                return;
+            } else {
+                hideError('apiKeyError');
+            }
+            
+            localStorage.setItem('ios-api-url', apiUrl);
+            localStorage.setItem('ios-api-key', apiKey);
+            localStorage.setItem('ios-api-model', selectedModel);
+            localStorage.setItem('ios-api-temp', tempValue);
+            
+            const successMsg = document.getElementById('saveSuccess');
+            successMsg.style.display = 'block';
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+            }, 2000);
+        }
+        
+        // ============== 拉取模型列表 ==============
+        async function fetchModels() {
+            const apiUrl = document.getElementById('apiUrl').textContent.trim();
+            const apiKey = document.getElementById('apiKey').textContent.trim();
+            
+            if (!apiUrl || !apiUrl.startsWith('http')) {
+                showError('apiUrlError', '请输入有效的API地址');
+                return;
+            } else {
+                hideError('apiUrlError');
+            }
+            
+            if (!apiKey || apiKey === 'sk-xxxxx') {
+                showError('apiKeyError', '请输入有效的API密钥');
+                return;
+            } else {
+                hideError('apiKeyError');
+            }
+            
+            document.getElementById('modelLoading').style.display = 'block';
+            document.getElementById('fetchError').style.display = 'none';
+            
+            try {
+                const response = await fetch(`${apiUrl}/models`, {
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API请求失败: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                showModelModal(data.data || data.models || []);
+                
+            } catch (error) {
+                console.error('获取模型列表失败:', error);
+                document.getElementById('fetchError').style.display = 'block';
+                document.getElementById('fetchError').textContent = `无法获取模型列表: ${error.message}`;
+                
+                showModelModal([
+                    { id: 'gpt-3.5-turbo', name: 'GPT-3.5 Turbo' },
+                    { id: 'gpt-4', name: 'GPT-4' },
+                    { id: 'gpt-4-turbo', name: 'GPT-4 Turbo' },
+                    { id: 'claude-3-opus', name: 'Claude 3 Opus' },
+                    { id: 'claude-3-sonnet', name: 'Claude 3 Sonnet' },
+                    { id: 'gemini-pro', name: 'Gemini Pro' }
+                ]);
+            } finally {
+                document.getElementById('modelLoading').style.display = 'none';
+            }
+        }
+        
+        // ============== 显示模型选择弹窗 ==============
+        function showModelModal(models) {
+            const modelList = document.getElementById('modelList');
+            modelList.innerHTML = '';
+            
+            if (models.length === 0) {
+                modelList.innerHTML = '<div class="loading">未找到可用模型</div>';
+            } else {
+                models.forEach(model => {
+                    const modelId = model.id || model;
+                    const modelName = model.name || modelId;
+                    
+                    const modelItem = document.createElement('div');
+                    modelItem.className = 'model-item';
+                    modelItem.textContent = modelName;
+                    modelItem.onclick = () => selectModel(modelId, modelName);
+                    
+                    modelList.appendChild(modelItem);
+                });
+            }
+            
+            document.getElementById('modelModal').style.display = 'flex';
+        }
+        
+        // ============== 选择模型 ==============
+        function selectModel(modelId, modelName) {
+            document.getElementById('selectedModel').textContent = modelName;
+            localStorage.setItem('ios-api-selected-model-id', modelId);
+            document.getElementById('modelModal').style.display = 'none';
+        }
+        
+        // ============== 关闭模型选择弹窗 ==============
+        document.getElementById('modelModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.style.display = 'none';
+            }
+        });
+        
+        // ============== 显示/隐藏错误消息 ==============
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+        }
+        
+        function hideError(elementId) {
+            document.getElementById(elementId).style.display = 'none';
+        }
+        
+        // ============== 微信相关功能 ==============
+        function openWechat() {
+            document.getElementById('wechatPage').style.display = 'flex';
+            loadFriends();
+        }
+        
+        function closeWechat() {
+            document.getElementById('wechatPage').style.display = 'none';
+        }
+        
+        function openAddFriend() {
+            document.getElementById('addFriendPage').style.display = 'flex';
+            
+            // 初始化头像上传
+            document.getElementById('friendAvatarInput').addEventListener('change', function() {
+                handleImageUpload(this.files[0], (dataUrl) => {
+                    document.getElementById('friendAvatarPreview').src = dataUrl;
+                });
+            });
+            
+            document.getElementById('userAvatarInput').addEventListener('change', function() {
+                handleImageUpload(this.files[0], (dataUrl) => {
+                    document.getElementById('userAvatarPreview').src = dataUrl;
+                });
+            });
+        }
+        
+        function closeAddFriend() {
+            document.getElementById('addFriendPage').style.display = 'none';
+        }
+        
+        // ============== 添加好友 ==============
+        function addFriend() {
+            const friendName = document.getElementById('friendName').value.trim();
+            const friendAvatar = document.getElementById('friendAvatarPreview').src;
+            const friendPersona = document.getElementById('friendPersona').value.trim();
+            const userAvatar = document.getElementById('userAvatarPreview').src;
+            const userPersona = document.getElementById('userPersona').value.trim();
+            
+            if (!friendName) {
+                alert('请输入好友名称');
+                return;
+            }
+            
+            if (!friendPersona) {
+                alert('请输入角色人设');
+                return;
+            }
+            
+            if (!userPersona) {
+                alert('请输入用户人设');
+                return;
+            }
+            
+            const friendId = 'friend_' + Date.now();
+            const newFriend = {
+                id: friendId,
+                name: friendName,
+                avatar: friendAvatar,
+                persona: friendPersona,
+                userAvatar: userAvatar,
+                userPersona: userPersona,
+                lastMessage: '开始聊天吧！',
+                lastTime: getCurrentTime()
+            };
+            
+            friends.push(newFriend);
+            saveFriends();
+            
+            // 初始化聊天历史
+            chatHistories[friendId] = [];
+            
+            // 关闭添加好友页面，刷新聊天列表
+            closeAddFriend();
+            loadFriends();
+            
+            // 自动打开新好友的聊天
+            openChat(newFriend);
+        }
+        
+        // ============== 加载好友列表 ==============
+        function loadFriends() {
+            const savedFriends = localStorage.getItem('wechat-friends');
+            if (savedFriends) {
+                friends = JSON.parse(savedFriends);
+            }
+            
+            const savedChatHistories = localStorage.getItem('wechat-chat-histories');
+            if (savedChatHistories) {
+                chatHistories = JSON.parse(savedChatHistories);
+            }
+            
+            const chatList = document.getElementById('chatList');
+            chatList.innerHTML = '';
+            
+            if (friends.length === 0) {
+                chatList.innerHTML = '<div class="system-message">暂无聊天记录，点击右上角 + 添加好友</div>';
+                return;
+            }
+            
+            friends.forEach(friend => {
+                const chatItem = document.createElement('div');
+                chatItem.className = 'chat-item';
+                chatItem.onclick = () => openChat(friend);
+                
+                chatItem.innerHTML = `
+                    <div class="chat-avatar">
+                        <img src="${friend.avatar}" alt="${friend.name}">
+                    </div>
+                    <div class="chat-info">
+                        <div class="chat-name">${friend.name}</div>
+                        <div class="chat-last-msg">${friend.lastMessage || '开始聊天吧！'}</div>
+                    </div>
+                `;
+                
+                chatList.appendChild(chatItem);
+            });
+        }
+        
+        // ============== 保存好友列表 ==============
+        function saveFriends() {
+            localStorage.setItem('wechat-friends', JSON.stringify(friends));
+            localStorage.setItem('wechat-chat-histories', JSON.stringify(chatHistories));
+        }
+        
+        // ============== 打开聊天 ==============
+        function openChat(friend) {
+            currentChatFriend = friend;
+            document.getElementById('chatPage').style.display = 'flex';
+            document.getElementById('chatFriendName').textContent = friend.name;
+            document.getElementById('chatFriendAvatar').src = friend.avatar;
+            
+            loadChatMessages(friend.id);
+            
+            // 初始化图片上传
+            document.getElementById('chatImageInput').addEventListener('change', function() {
+                if (this.files[0]) {
+                    sendImage(this.files[0]);
+                }
+            });
+        }
+        
+        function closeChat() {
+            document.getElementById('chatPage').style.display = 'none';
+            currentChatFriend = null;
+            loadFriends(); // 刷新好友列表以更新最后消息
+        }
+        
+        // ============== 加载聊天消息 ==============
+        function loadChatMessages(friendId) {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = '';
+            
+            const messages = chatHistories[friendId] || [];
+            
+            if (messages.length === 0) {
+                // 添加系统欢迎消息
+                const systemMsg = document.createElement('div');
+                systemMsg.className = 'system-message';
+                systemMsg.textContent = `${getCurrentDate()} ${getCurrentTime()}`;
+                chatMessages.appendChild(systemMsg);
+                
+                const welcomeMsg = document.createElement('div');
+                welcomeMsg.className = 'system-message';
+                welcomeMsg.textContent = '你们已经是好友了，开始聊天吧！';
+                chatMessages.appendChild(welcomeMsg);
+            } else {
+                messages.forEach(msg => {
+                    addMessageToChat(msg, false);
+                });
+            }
+            
+            // 滚动到底部
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 100);
+        }
+        
+        // ============== 发送消息 ==============
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message || !currentChatFriend) return;
+            
+            // 添加用户消息
+            const userMessage = {
+                id: Date.now(),
+                sender: 'user',
+                content: message,
+                time: getCurrentTime(),
+                date: getCurrentDate(),
+                type: 'text'
+            };
+            
+            addMessageToChat(userMessage, true);
+            
+            // 保存到历史
+            if (!chatHistories[currentChatFriend.id]) {
+                chatHistories[currentChatFriend.id] = [];
+            }
+            chatHistories[currentChatFriend.id].push(userMessage);
+            
+            // 更新好友的最后消息
+            currentChatFriend.lastMessage = message.length > 20 ? message.substring(0, 20) + '...' : message;
+            currentChatFriend.lastTime = getCurrentTime();
+            saveFriends();
+            
+            // 清空输入框
+            input.value = '';
+            
+            // 调用AI回复
+            getAIResponse(message);
+        }
+        
+        // ============== 发送图片 ==============
+        function sendImage(file) {
+            if (!file || !currentChatFriend) return;
+            
+            handleImageUpload(file, (dataUrl) => {
+                const imageMessage = {
+                    id: Date.now(),
+                    sender: 'user',
+                    content: dataUrl,
+                    time: getCurrentTime(),
+                    date: getCurrentDate(),
+                    type: 'image'
+                };
+                
+                addMessageToChat(imageMessage, true);
+                
+                // 保存到历史
+                if (!chatHistories[currentChatFriend.id]) {
+                    chatHistories[currentChatFriend.id] = [];
+                }
+                chatHistories[currentChatFriend.id].push(imageMessage);
+                
+                // 更新好友的最后消息
+                currentChatFriend.lastMessage = '[图片]';
+                currentChatFriend.lastTime = getCurrentTime();
+                saveFriends();
+                
+                // 调用AI回复图片
+                getAIResponseForImage(dataUrl);
+            });
+        }
+        
+        // ============== 添加消息到聊天界面 ==============
+        function addMessageToChat(message, scrollToBottom = false) {
+            const chatMessages = document.getElementById('chatMessages');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${message.sender === 'user' ? 'sent' : 'received'}`;
+            
+            let contentHtml = '';
+            if (message.type === 'image') {
+                contentHtml = `
+                    <div class="message-image">
+                        <img src="${message.content}" alt="图片">
+                    </div>
+                `;
+            } else {
+                contentHtml = `<div>${formatMessage(message.content)}</div>`;
+            }
+            
+            messageDiv.innerHTML = `
+                ${message.sender === 'received' ? `
+                    <div class="message-avatar">
+                        <img src="${currentChatFriend.avatar}" alt="头像">
+                    </div>
+                ` : ''}
+                <div class="message-content">
+                    ${contentHtml}
+                    <div class="message-time">${message.time}</div>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            
+            if (scrollToBottom) {
+                setTimeout(() => {
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 100);
+            }
+        }
+        
+        // ============== 获取AI回复 ==============
+        async function getAIResponse(userMessage) {
+            if (!currentChatFriend) return;
+            
+            // 显示正在输入的提示
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'message received';
+            typingIndicator.innerHTML = `
+                <div class="message-avatar">
+                    <img src="${currentChatFriend.avatar}" alt="头像">
+                </div>
+                <div class="message-content">
+                    <div>正在输入...</div>
+                </div>
+            `;
+            document.getElementById('chatMessages').appendChild(typingIndicator);
+            
+            try {
+                // 获取API设置
+                const apiUrl = localStorage.getItem('ios-api-url') || 'https://fanzisima.xyz/v1';
+                const apiKey = localStorage.getItem('ios-api-key') || 'sk-xxxxx';
+                const model = localStorage.getItem('ios-api-model') || 'gpt-3.5-turbo';
+                const temperature = parseFloat(localStorage.getItem('ios-api-temp') || '0.7');
+                
+                // 构建聊天历史
+                const chatHistory = chatHistories[currentChatFriend.id] || [];
+                const formattedHistory = chatHistory.slice(-10).map(msg => ({
+                    role: msg.sender === 'user' ? 'user' : 'assistant',
+                    content: msg.type === 'image' ? '用户发送了一张图片' : msg.content
+                }));
+                
+                // 构建系统提示词，包含角色人设、用户人设和时间信息
+                const systemPrompt = `
+                当前时间：${getCurrentDate()} ${getCurrentTime()}
+                
+                角色人设：${currentChatFriend.persona}
+                
+                用户人设：${currentChatFriend.userPersona}
+                
+                请根据以上人设和当前时间，以自然、友好的方式回复用户。请保持回复简洁，像真实微信聊天一样。
+                `;
+                
+                const messages = [
+                    { role: 'system', content: systemPrompt },
+                    ...formattedHistory,
+                    { role: 'user', content: userMessage }
+                ];
+                
+                const response = await fetch(`${apiUrl}/chat/completions`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: model,
+                        messages: messages,
+                        temperature: temperature,
+                        max_tokens: 500
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API请求失败: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                const aiResponse = data.choices[0].message.content;
+                
+                // 移除正在输入提示
+                typingIndicator.remove();
+                
+                // 添加AI回复消息
+                const aiMessage = {
+                    id: Date.now(),
+                    sender: 'received',
+                    content: aiResponse,
+                    time: getCurrentTime(),
+                    date: getCurrentDate(),
+                    type: 'text'
+                };
+                
+                addMessageToChat(aiMessage, true);
+                
+                // 保存到历史
+                chatHistories[currentChatFriend.id].push(aiMessage);
+                
+                // 更新好友的最后消息
+                currentChatFriend.lastMessage = aiResponse.length > 20 ? aiResponse.substring(0, 20) + '...' : aiResponse;
+                currentChatFriend.lastTime = getCurrentTime();
+                saveFriends();
+                
+            } catch (error) {
+                console.error('获取AI回复失败:', error);
+                
+                // 移除正在输入提示
+                typingIndicator.remove();
+                
+                // 添加错误回复
+                const errorMessage = {
+                    id: Date.now(),
+                    sender: 'received',
+                    content: '抱歉，我现在无法回复你的消息。请检查API设置是否正确。',
+                    time: getCurrentTime(),
+                    date: getCurrentDate(),
+                    type: 'text'
+                };
+                
+                addMessageToChat(errorMessage, true);
+                
+                // 保存到历史
+                chatHistories[currentChatFriend.id].push(errorMessage);
+                saveFriends();
+            }
+        }
+        
+        // ============== 获取AI图片回复 ==============
+        async function getAIResponseForImage(imageData) {
+            if (!currentChatFriend) return;
+            
+            // 显示正在输入提示
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'message received';
+            typingIndicator.innerHTML = `
+                <div class="message-avatar">
+                    <img src="${currentChatFriend.avatar}" alt="头像">
+                </div>
+                <div class="message-content">
+                    <div>正在查看图片...</div>
+                </div>
+            `;
+            document.getElementById('chatMessages').appendChild(typingIndicator);
+            
+            try {
+                // 获取API设置
+                const apiUrl = localStorage.getItem('ios-api-url') || 'https://fanzisima.xyz/v1';
+                const apiKey = localStorage.getItem('ios-api-key') || 'sk-xxxxx';
+                const model = localStorage.getItem('ios-api-model') || 'gpt-4-vision-preview';
+                const temperature = parseFloat(localStorage.getItem('ios-api-temp') || '0.7');
+                
+                // 构建系统提示词
+                const systemPrompt = `
+                当前时间：${getCurrentDate()} ${getCurrentTime()}
+                
+                角色人设：${currentChatFriend.persona}
+                
+                用户人设：${currentChatFriend.userPersona}
+                
+                用户发送了一张图片，请根据图片内容和以上人设，以自然、友好的方式回复用户。如果图片中有人物、场景或有趣的内容，请描述并评论。
+                `;
+                
+                const messages = [
+                    { role: 'system', content: systemPrompt },
+                    { 
+                        role: 'user', 
+                        content: [
+                            { type: 'text', text: '请查看这张图片并回复' },
+                            { type: 'image_url', image_url: { url: imageData } }
+                        ]
+                    }
+                ];
+                
+                // 注意：这里假设API支持视觉模型，如果不支持，回退到文本模型
+                let response;
+                try {
+                    response = await fetch(`${apiUrl}/chat/completions`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${apiKey}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            model: model,
+                            messages: messages,
+                            temperature: temperature,
+                            max_tokens: 500
+                        })
+                    });
+                } catch (visionError) {
+                    // 如果视觉模型失败，使用文本模型回复通用消息
+                    response = await fetch(`${apiUrl}/chat/completions`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${apiKey}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            model: 'gpt-3.5-turbo',
+                            messages: [
+                                { role: 'system', content: systemPrompt },
+                                { role: 'user', content: '用户发送了一张图片，请根据我的角色人设回复一个友好的消息。' }
+                            ],
+                            temperature: temperature,
+                            max_tokens: 500
+                        })
+                    });
+                }
+                
+                if (!response.ok) {
+                    throw new Error(`API请求失败: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                const aiResponse = data.choices[0].message.content;
+                
+                // 移除正在输入提示
+                typingIndicator.remove();
+                
+                // 添加AI回复消息
+                const aiMessage = {
+                    id: Date.now(),
+                    sender: 'received',
+                    content: aiResponse,
+                    time: getCurrentTime(),
+                    date: getCurrentDate(),
+                    type: 'text'
+                };
+                
+                addMessageToChat(aiMessage, true);
+                
+                // 保存到历史
+                chatHistories[currentChatFriend.id].push(aiMessage);
+                
+                // 更新好友的最后消息
+                currentChatFriend.lastMessage = '[图片] 已查看';
+                currentChatFriend.lastTime = getCurrentTime();
+                saveFriends();
+                
+            } catch (error) {
+                console.error('获取AI图片回复失败:', error);
+                
+                // 移除正在输入提示
+                typingIndicator.remove();
+                
+                // 添加错误回复
+                const errorMessage = {
+                    id: Date.now(),
+                    sender: 'received',
+                    content: '我看到了你发送的图片！可惜我现在无法详细分析它。',
+                    time: getCurrentTime(),
+                    date: getCurrentDate(),
+                    type: 'text'
+                };
+                
+                addMessageToChat(errorMessage, true);
+                
+                // 保存到历史
+                chatHistories[currentChatFriend.id].push(errorMessage);
+                saveFriends();
+            }
+        }
+        
+        // ============== 辅助函数 ==============
+        function getCurrentTime() {
+            const now = new Date();
+            return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        }
+        
+        function getCurrentDate() {
+            const now = new Date();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            return `${month}月${day}日`;
+        }
+        
+        function formatMessage(text) {
+            // 简单的文本格式化，将换行转换为<br>
+            return text.replace(/\n/g, '<br>');
+        }
+        
+        function handleChatInputKey(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+        
+        // ============== 页面加载时初始化 ==============
+        window.addEventListener('load', function() {
+            // 初始化温度显示
+            updateTempValue();
+            
+            // 加载保存的API设置
+            loadApiSettings();
+            
+            // 自动拉取模型（每次刷新时）
+            setTimeout(() => {
+                const apiUrl = localStorage.getItem('ios-api-url');
+                const apiKey = localStorage.getItem('ios-api-key');
+                if (apiUrl && apiKey && apiKey !== 'sk-xxxxx') {
+                    fetchModels();
+                }
+            }, 1000);
+            
+            // 允许在输入框中按Enter键保存
+            document.getElementById('apiUrl').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    this.blur();
+                }
+            });
+            
+            document.getElementById('apiKey').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    this.blur();
+                }
+            });
+            
+            // 加载好友列表
+            loadFriends();
+        });
+    </script>
+</body>
+</html>
